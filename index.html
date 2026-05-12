@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智慧餵食機 - 紀錄導向版</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Noto+Sans+TC:wght@300;500;700&display=swap');
+
+    :root {
+      --main-blue: #4f81bd;
+      --glow-blue: rgba(79, 129, 189, 0.5);
+      --bg-dark: #02050a;
+      --card-bg: rgba(79, 129, 189, 0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Noto Sans TC", sans-serif; }
+
+    body {
+      background: #111;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* 手機外殼 */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--bg-dark);
+      border-radius: 50px;
+      border: 10px solid #282828;
+      padding: 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0,0,0,0.9);
+      overflow: hidden;
+    }
+
+    .dynamic-island {
+      width: 110px;
+      height: 30px;
+      background: #000;
+      border-radius: 20px;
+      margin: 5px auto 25px auto;
+    }
+
+    /* 通用框格 */
+    .border-box {
+      border: 2px solid var(--main-blue);
+      background: var(--card-bg);
+      margin-bottom: 15px;
+    }
+
+    /* 頂部：設備資訊 */
+    .section-header {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    /* 【核心】中間餵食紀錄區 */
+    .section-records {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 15px;
+    }
+
+    .record-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      color: var(--main-blue);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(79, 129, 189, 0.3);
+      padding-bottom: 5px;
+    }
+
+    .record-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    /* 捲軸美化 */
+    .record-list::-webkit-scrollbar { width: 3px; }
+    .record-list::-webkit-scrollbar-thumb { background: var(--main-blue); }
+
+    .record-item {
+      background: rgba(255,255,255,0.05);
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--main-blue);
+      font-size: 14px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); filter: brightness(2); }
+      to { opacity: 1; transform: translateY(0); filter: brightness(1); }
+    }
+
+    /* 立即餵食按鈕 */
+    .section-btn-area {
+      height: 100px;
+      display: flex;
+      align-items: center;
+    }
+
+    .btn-feed {
+      width: 100%;
+      height: 70px;
+      background: var(--main-blue);
+      color: #000;
+      font-size: 26px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--glow-blue);
+      transition: 0.2s;
+    }
+
+    .btn-feed:active {
+      transform: scale(0.97);
+      background: #7fb8ff;
+    }
+
+    /* 底部數據 */
+    .section-footer-stats {
+      height: 90px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* 重設按鈕 */
+    .reset-btn {
+      width: 45px;
+      height: 35px;
+      border: 1px solid #333;
+      background: transparent;
+      color: #555;
+      font-size: 8px;
+      margin: 0 auto;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* 文字輔助 */
+    .label { font-size: 12px; color: #8fc1ff; margin-bottom: 2px; }
+    .value { font-size: 20px; font-weight: bold; font-family: 'Orbitron', sans-serif; }
+  </style>
+</head>
+<body>
+
+  <div class="phone">
+    <div class="dynamic-island"></div>
+
+    <div class="border-box section-header">
+      <div>
+        <p class="label" style="font-size: 10px;">Pet Station</p>
+        <p class="value" style="font-size: 18px;">小浚的寵物之家</p>
+      </div>
+    </div>
+
+    <div class="border-box section-records">
+      <div class="record-title">
+        <span>FEEDING LOGS</span>
+        <span id="liveTime">16:20</span>
+      </div>
+      <div class="record-list" id="logBox">
+        <div class="record-item">
+          <p style="color:var(--main-blue); font-weight:bold;">08:00 AM</p>
+          <p>排程餵食完成 (120g)</p>
+        </div>
+        <div class="record-item">
+          <p style="color:var(--main-blue); font-weight:bold;">昨天 21:00 PM</p>
+          <p>手動餵食完成 (100g)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-btn-area">
+      <button class="btn-feed" onclick="addFeedRecord()">立即餵食</button>
+    </div>
+
+    <div class="border-box section-footer-stats">
+      <div>
+        <p class="label">今日次數</p>
+        <p class="value" id="countDisplay">1 次</p>
+      </div>
+      <div style="width: 1px; height: 30px; background: rgba(79,129,189,0.3);"></div>
+      <div>
+        <p class="label">剩餘飼料</p>
+        <p class="value" id="foodDisplay">80%</p>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetSystem()">RESET</button>
+  </div>
+
+  <script>
+    let feedCount = 1;
+    let foodLevel = 80;
+
+    function addFeedRecord() {
+      if(foodLevel <= 0) {
+        alert("飼料桶已空！");
+        return;
+      }
+
+      // 更新數據
+      feedCount++;
+      foodLevel -= 5;
+      document.getElementById('countDisplay').innerText = feedCount + ' 次';
+      document.getElementById('foodDisplay').innerText = foodLevel + '%';
+
+      // 產生時間與紀錄
+      const now = new Date();
+      const h = now.getHours().toString().padStart(2, '0');
+      const m = now.getMinutes().toString().padStart(2, '0');
+      const timeStr = `${h}:${m}`;
+
+      const newItem = document.createElement('div');
+      newItem.className = 'record-item';
+      newItem.innerHTML = `
+        <p style="color:#7fb8ff; font-weight:bold;">${timeStr} ${h >= 12 ? 'PM' : 'AM'}</p>
+        <p>手動餵食成功 (100g)</p>
+      `;
+
+      // 插入到列表最上方
+      const logBox = document.getElementById('logBox');
+      logBox.insertBefore(newItem, logBox.firstChild);
+    }
+
+    function resetSystem() {
+      if(confirm("確定要重設今日數據嗎？")) {
+        feedCount = 0;
+        foodLevel = 100;
+        document.getElementById('countDisplay').innerText = '0 次';
+        document.getElementById('foodDisplay').innerText = '100%';
+        document.getElementById('logBox').innerHTML = '<div class="record-item"><p>系統已重置紀錄</p></div>';
+      }
+    }
+
+    // 更新時鐘
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('liveTime').innerText = 
+        `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    }, 1000);
+  </script>
+</body>
+</html>
